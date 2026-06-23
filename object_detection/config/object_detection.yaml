@@ -12,8 +12,8 @@
     iou: 0.1                           # NMS IoU threshold (sim overrides to 0.0)
     project_object_points_to_image: true
     project_all_points_to_image: false
-    camera_lidar_sync_queue_size: 10
-    camera_lidar_sync_slop: 0.1
+    camera_lidar_sync_queue_size: 20
+    camera_lidar_sync_slop: 1.0
 
     # --- ground filter ---
     ground_percentage: 25

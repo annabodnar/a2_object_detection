@@ -127,7 +127,7 @@ class ObjectDetectionNode(Node):
         camera_topic = self.get_parameter("camera_topic").value
 
         if self._use_compressed:
-            self.camera_sub = Subscriber(self, CompressedImage, camera_topic)
+            self.camera_sub = Subscriber(self, CompressedImage, camera_topic, qos_profile=qos_profile)
             self.get_logger().info(
                 f"[ObjectDetection Node] Using compressed transport: {camera_topic}"
             )
@@ -242,8 +242,9 @@ class ObjectDetectionNode(Node):
     def sync_callback(self, image_msg, lidar_msg):
         """Synchronized callback for image and point cloud"""
         if not self.image_info_received:
-            self.get_logger().warn("Waiting for camera info...", once=True)
+            self.get_logger().warn("Waiting for camera info...", once=False)
             return
+        self.get_logger().info("I'm syncing")
 
         start_time = time.time()
         self.get_logger().info(
@@ -314,7 +315,7 @@ class ObjectDetectionNode(Node):
                 self.point_projector.project_points_on_image(point_cloud_xyz[:, :3])
             )
             if len(in_fov_indices) == 0:
-                self.get_logger().debug("No points projected within image frame")
+                self.get_logger().info("No points projected within image frame")
                 return
 
             # Get points in field of view
@@ -328,7 +329,7 @@ class ObjectDetectionNode(Node):
                 object_detection_result is None
                 or len(object_detection_result.get("name", [])) == 0
             ):
-                self.get_logger().debug("No objects detected")
+                self.get_logger().info("No objects detected")
                 return
 
             # Localize objects
